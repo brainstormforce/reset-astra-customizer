@@ -4,7 +4,7 @@
 
 Astra Customizer Reset is a WordPress plugin by Brainstorm Force. Reset Astra theme customizer options from the customizer interface.
 
-- **Version:** 1.1.0
+- **Version:** 1.1.1
 - **Text Domain:** astra-customizer-reset
 - **Main File:** class-astra-theme-customizer-reset.php
 - **Requires:** WordPress 5.3+, PHP 5.6+

@@ -3,7 +3,7 @@
  * Plugin Name: Astra Customizer Reset
  * Plugin URI: https://wpastra.com/
  * Description: Reset the Astra theme customizer options from customizer interface.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Author: Brainstorm Force
  * Author URI: http://www.brainstormforce.com
  * Text Domain: astra-customizer-reset
@@ -20,7 +20,7 @@ if ( 'astra' !== get_template() ) {
 }
 
 define( 'ASTRA_THEME_CUSTOMIZER_RESET_URI', plugins_url( '/', __FILE__ ) );
-define( 'ASTRA_CUSTOMIZER_VERSION', '1.1.0' );
+define( 'ASTRA_CUSTOMIZER_VERSION', '1.1.1' );
 define( 'ASTRA_THEME_CUSTOMIZER_RESET_DIR', plugin_dir_path( __FILE__ ) );
 
 require_once ASTRA_THEME_CUSTOMIZER_RESET_DIR . 'classes/class-astra-theme-customizer-reset.php';

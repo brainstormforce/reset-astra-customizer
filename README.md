@@ -1,8 +1,8 @@
 # Astra Customizer Reset #
 **Contributors:** [brainstormforce](https://profiles.wordpress.org/brainstormforce)  
 **Tags:** astra theme, customizer reset, reset astra customizer, reset astra theme  
-**Tested up to:** 7.1  
-**Stable tag:** 1.1.0  
+**Tested up to:** 7.2  
+**Stable tag:** 1.1.1  
 **Requires at least:** 5.3  
 **Requires PHP:** 5.6  
 **License:** GPLv2 or later  
@@ -55,6 +55,10 @@ Both give the same clean start as a new site. The difference is when the reset i
 2. The Reset All menu: Reset in Preview, Export Settings First, and Reset and Publish Now
 
 ## Changelog ##
+
+### 1.1.1 ###
+- Improvement: Compatibility with WordPress 7.2.
+- Fix: Clicking Publish after "Reset in Preview" failed with an error on sites with many settings, such as sites using Astra Pro.
 
 ### 1.1.0 ###
 - New: Reset All now opens a menu with two options: "Reset in Preview" and "Reset and Publish Now".
