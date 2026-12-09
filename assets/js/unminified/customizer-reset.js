@@ -19,8 +19,8 @@
 	// would otherwise close the menu.
 	let confirming = false;
 
-	// Settings without a default changed before the reset, which it removes
-	// unless they are changed again. Sent with the "reset pending" flag.
+	// Settings changed before the reset, which it removes unless they are
+	// changed again. Sent with the "reset pending" flag.
 	const STALE_KEY  = /^[A-Za-z0-9_-]+$/;
 	const staleKeys  = new Set();
 	const staleWatch = new Map();
@@ -159,21 +159,6 @@
 	};
 
 	/**
-	 * Save a setting in the changeset even when its value did not change, as
-	 * core does on a change.
-	 *
-	 * @param {Object} setting Customizer setting.
-	 */
-	const markChanged = ( setting ) => {
-		setting._dirty = true;
-
-		if ( api._latestSettingRevisions ) {
-			api._latestRevision += 1;
-			api._latestSettingRevisions[ setting.id ] = api._latestRevision;
-		}
-	};
-
-	/**
 	 * Reset in Preview: nothing is saved until the user clicks Publish.
 	 *
 	 * @param {HTMLButtonElement} button The Reset All button.
@@ -186,23 +171,99 @@
 		processing.set( processing.get() + 1 );
 
 		try {
-			const result = await ajax( {
-				action: l10n.defaultsAction,
-				nonce: l10n.nonce,
-				changeset_uuid: api.settings.changeset.uuid,
-			} );
-
-			if ( ! result || ! result.success || ! result.data ) {
-				throw new Error( 'No defaults' );
-			}
-
-			applyReset( result.data );
+			applyReset( await fetchDefaults() );
 			showPendingNotice();
 		} catch ( error ) {
 			showResetError();
 		} finally {
 			processing.set( processing.get() - 1 );
 			setResetBusy( button, false );
+		}
+	};
+
+	/**
+	 * Fetch the Astra defaults of a reset site.
+	 *
+	 * @return {Promise<Object>} Defaults, palette defaults and stale keys.
+	 */
+	const fetchDefaults = async () => {
+		const result = await ajax( {
+			action: l10n.defaultsAction,
+			nonce: l10n.nonce,
+			changeset_uuid: api.settings.changeset.uuid,
+		} );
+
+		if ( ! result || ! result.success || ! result.data ) {
+			throw new Error( 'No defaults' );
+		}
+
+		return result.data;
+	};
+
+	/**
+	 * Astra setting key of a Customizer setting, or null for other settings.
+	 *
+	 * @param {Object} setting Customizer setting.
+	 * @return {string|null} Key.
+	 */
+	const settingKey = ( setting ) => {
+		// Notice boxes only show a message and hold no value.
+		if ( ! setting.id.startsWith( PREFIX ) || setting.id.includes( 'ast-callback-notice' ) ) {
+			return null;
+		}
+
+		return setting.id.slice( PREFIX.length, -1 );
+	};
+
+	/**
+	 * Show the default of a setting in its control without sending it.
+	 *
+	 * The server removes every Astra setting that is not in the changeset,
+	 * which gives the default. Sending all the defaults made Publish save
+	 * thousands of settings one by one and fail.
+	 *
+	 * @param {Object} setting  Customizer setting that is not dirty.
+	 * @param {Object} defaults Astra defaults.
+	 * @param {string} key      Astra setting key.
+	 */
+	const showDefault = ( setting, defaults, key ) => {
+		if ( Object.prototype.hasOwnProperty.call( defaults, key ) ) {
+			setting.set( clone( defaults[ key ] ) );
+			setting._dirty = false;
+		}
+	};
+
+	/**
+	 * Show the defaults in the controls of a changeset that already holds a
+	 * reset (draft, scheduled, restored autosave). The changeset holds only the
+	 * settings changed after the reset, so the other controls would show the
+	 * stored values while the preview shows the defaults.
+	 */
+	const showPendingReset = async () => {
+		try {
+			const { defaults = {}, stale = [] } = await fetchDefaults();
+			const inChangeset                   = new Set( stale );
+
+			const show = ( setting ) => {
+				const key = settingKey( setting );
+
+				// A setting in the changeset keeps its value.
+				if ( null === key || setting._dirty || inChangeset.has( key ) ) {
+					return;
+				}
+
+				const saved = api.state( 'saved' ).get();
+
+				showDefault( setting, defaults, key );
+				// Not a change made by the user.
+				api.state( 'saved' ).set( saved );
+			};
+
+			api.each( show );
+			// Astra adds most of its settings after the Customizer is ready.
+			api.bind( 'add', show );
+		} catch ( error ) {
+			// The controls keep the stored values. Publish still resets them.
 		}
 	};
 
@@ -216,20 +277,23 @@
 		const stale    = new Set( data.stale || [] );
 
 		api.each( ( setting ) => {
-			// Notice boxes only show a message and hold no value.
-			if ( ! setting.id.startsWith( PREFIX ) || setting.id.includes( 'ast-callback-notice' ) ) {
+			const key = settingKey( setting );
+
+			if ( null === key ) {
 				return;
 			}
 
-			const key = setting.id.slice( PREFIX.length, -1 );
+			if ( ! setting._dirty ) {
+				showDefault( setting, defaults, key );
+				return;
+			}
 
+			// Changed before the reset, so it may be in the changeset already:
+			// the server removes it unless it is changed again.
 			if ( Object.prototype.hasOwnProperty.call( defaults, key ) ) {
 				setting.set( clone( defaults[ key ] ) );
-				markChanged( setting );
-			} else if ( setting._dirty ) {
-				// No default: the server removes it, also when changed before.
-				stale.add( key );
 			}
+			stale.add( key );
 		} );
 
 		// Global color palette. Replace the whole value, like the full reset that
@@ -802,6 +866,7 @@
 			pendingStamp = stamp;
 			watchStale( new Set( keys ? keys.split( ',' ) : [] ) );
 			showPendingNotice();
+			showPendingReset();
 		}
 
 		// Once published the reset is saved, so the notice is no longer true. After

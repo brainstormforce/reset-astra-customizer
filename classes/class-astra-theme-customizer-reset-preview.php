@@ -62,6 +62,22 @@ if ( ! class_exists( 'Astra_Theme_Customizer_Reset_Preview' ) ) :
 		private $publish_stale = array();
 
 		/**
+		 * Whether the writes of the Astra settings are held back in this request.
+		 *
+		 * @since 1.1.1
+		 * @var bool
+		 */
+		private $holding_writes = false;
+
+		/**
+		 * Astra settings of the last write held back, or null when there was none.
+		 *
+		 * @since 1.1.1
+		 * @var mixed
+		 */
+		private $held_settings = null;
+
+		/**
 		 * Instance.
 		 *
 		 * @since 1.1.0
@@ -100,6 +116,8 @@ if ( ! class_exists( 'Astra_Theme_Customizer_Reset_Preview' ) ) :
 			add_action( 'customize_register', array( $this, 'customize_register' ) );
 			add_action( 'customize_update_' . self::PENDING_SETTING_TYPE, array( $this, 'reset_on_publish' ) );
 
+			add_action( 'customize_save', array( $this, 'hold_settings_writes' ) );
+
 			// Before Astra's own handlers at priority 10.
 			add_action( 'customize_preview_init', array( $this, 'preview_pending_reset' ), 5 );
 			add_action( 'customize_save_after', array( $this, 'publish_pending_reset' ), 5 );
@@ -131,8 +149,8 @@ if ( ! class_exists( 'Astra_Theme_Customizer_Reset_Preview' ) ) :
 		 * Sanitize the "reset pending" flag.
 		 *
 		 * Format: "{timestamp}" or "{timestamp}|{key},{key}". The timestamp makes
-		 * each reset a new value. The keys are settings without a default changed
-		 * before the reset, which the reset must remove.
+		 * each reset a new value. The keys are settings changed before the reset,
+		 * which the reset must remove.
 		 *
 		 * @param  mixed $value Value sent by the Customizer.
 		 * @return string
@@ -213,20 +231,20 @@ if ( ! class_exists( 'Astra_Theme_Customizer_Reset_Preview' ) ) :
 				array(
 					'defaults'        => $defaults,
 					'paletteDefaults' => class_exists( 'Astra_Global_Palette' ) ? Astra_Global_Palette::get_default_color_palette() : array(),
-					'stale'           => $this->changeset_settings_without_default( $defaults ),
+					'stale'           => $this->changeset_settings(),
 				)
 			);
 		}
 
 		/**
-		 * Astra settings without a default saved in this session's changeset or
-		 * its autosave, that is, changed before the reset.
+		 * Astra settings saved in this session's changeset or its autosave, that
+		 * is, changed before the reset.
 		 *
 		 * @since 1.1.0
-		 * @param array $defaults Astra defaults.
+		 * @since 1.1.1 Also returns the settings that have a default.
 		 * @return array Setting keys.
 		 */
-		private function changeset_settings_without_default( $defaults ) {
+		private function changeset_settings() {
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked in ajax_reset_defaults().
 			$uuid = isset( $_POST['changeset_uuid'] ) ? sanitize_text_field( wp_unslash( $_POST['changeset_uuid'] ) ) : '';
 
@@ -265,7 +283,7 @@ if ( ! class_exists( 'Astra_Theme_Customizer_Reset_Preview' ) ) :
 				foreach ( is_array( $data ) ? array_keys( $data ) : array() as $setting_id ) {
 					$key = $this->settings_key( $setting_id );
 
-					if ( null !== $key && ! array_key_exists( $key, $defaults ) ) {
+					if ( null !== $key ) {
 						$keys[] = $key;
 					}
 				}
@@ -307,31 +325,88 @@ if ( ! class_exists( 'Astra_Theme_Customizer_Reset_Preview' ) ) :
 		}
 
 		/**
-		 * Remove the Astra settings the reset could not set, once it is published.
+		 * Hold back the writes of the Astra settings while a reset is published.
+		 *
+		 * The Customizer saves each setting on its own, and each save writes the
+		 * whole `astra-settings` option. A changeset can hold thousands of Astra
+		 * settings (one saved by version 1.1.0 holds every default), which made
+		 * the publish run out of time or memory and left the option half-written.
+		 * The saves still build the new value in memory; it is written once in
+		 * publish_pending_reset().
+		 *
+		 * @since 1.1.1
+		 * @param WP_Customize_Manager $manager Customizer manager.
+		 * @return void
+		 */
+		public function hold_settings_writes( $manager ) {
+
+			$setting = $manager->get_setting( self::PENDING_SETTING );
+
+			if ( $this->holding_writes || ! $setting || '' === (string) $setting->post_value( '' ) ) {
+				return;
+			}
+
+			$this->holding_writes = true;
+			$this->held_settings  = null;
+
+			add_filter( 'pre_update_option_' . Astra_Theme_Customizer_Reset::SETTINGS_OPTION, array( $this, 'hold_settings_write' ), 10, 2 );
+		}
+
+		/**
+		 * Remember the Astra settings of a write and skip the write.
+		 *
+		 * @since 1.1.1
+		 * @param mixed $value     New value.
+		 * @param mixed $old_value Current value.
+		 * @return mixed
+		 */
+		public function hold_settings_write( $value, $old_value ) {
+			$this->held_settings = $value;
+
+			// Same as the stored value, so update_option() does not write.
+			return $old_value;
+		}
+
+		/**
+		 * Save the Astra settings of a published reset in one write.
+		 *
+		 * Keeps only the versions and the settings changed after the reset, as
+		 * "Reset and Publish Now" followed by those changes would.
 		 *
 		 * @since 1.1.0
+		 * @since 1.1.1 Writes the settings held back by hold_settings_writes().
 		 * @param WP_Customize_Manager $manager Customizer manager.
 		 * @return void
 		 */
 		public function publish_pending_reset( $manager ) {
 
-			if ( ! $this->reset_published ) {
+			if ( ! $this->holding_writes && ! $this->reset_published ) {
 				return;
 			}
 
-			$this->reset_published = false;
+			remove_filter( 'pre_update_option_' . Astra_Theme_Customizer_Reset::SETTINGS_OPTION, array( $this, 'hold_settings_write' ), 10 );
 
-			$settings = get_option( Astra_Theme_Customizer_Reset::SETTINGS_OPTION, array() );
-			$keep     = array_diff( $this->changed_settings( $manager ), $this->publish_stale );
-			$cleaned  = $this->settings_after_reset( $settings, $keep );
+			$stored   = get_option( Astra_Theme_Customizer_Reset::SETTINGS_OPTION, array() );
+			$settings = null !== $this->held_settings ? $this->held_settings : $stored;
 
-			if ( $cleaned !== $settings ) {
-				update_option( Astra_Theme_Customizer_Reset::SETTINGS_OPTION, $cleaned );
+			$this->holding_writes = false;
+			$this->held_settings  = null;
+
+			// Not set when the reset flag could not be saved (capability check).
+			if ( $this->reset_published ) {
+				$this->reset_published = false;
+
+				$keep     = array_diff( $this->changed_settings( $manager ), $this->publish_stale );
+				$settings = $this->settings_after_reset( $settings, $keep );
+			}
+
+			if ( $settings !== $stored ) {
+				update_option( Astra_Theme_Customizer_Reset::SETTINGS_OPTION, $settings );
 			}
 		}
 
 		/**
-		 * Keep only the versions and the settings in the changeset.
+		 * Keep only the versions and the given settings.
 		 *
 		 * @since 1.1.0
 		 * @param mixed $settings Astra settings.

@@ -2,28 +2,42 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Astra Customizer Reset 1.1.0\n"
-"Report-Msgid-Bugs-To: "
-"https://wordpress.org/support/plugin/reset-astra-customizer\n"
-"POT-Creation-Date: 2026-11-27 08:32:40+00:00\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"PO-Revision-Date: 2026-MO-DA HO:MI+ZONE\n"
+"Project-Id-Version: Astra Customizer Reset 1.1.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/reset-astra-customizer\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: en\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Poedit-Country: United States\n"
-"X-Poedit-SourceCharset: UTF-8\n"
-"X-Poedit-KeywordsList: "
-"__;_e;_x:1,2c;_ex:1,2c;_n:1,2;_nx:1,2,4c;_n_noop:1,2;_nx_noop:1,2,3c;esc_"
-"attr__;esc_html__;esc_attr_e;esc_html_e;esc_attr_x:1,2c;esc_html_x:1,2c;\n"
-"X-Poedit-Basepath: ../\n"
-"X-Poedit-SearchPath-0: .\n"
-"X-Poedit-Bookmarks: \n"
-"X-Textdomain-Support: yes\n"
-"X-Generator: grunt-wp-i18n1.0.2\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09T12:39:58+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: astra-customizer-reset\n"
+
+#. Plugin Name of the plugin
+#: class-astra-theme-customizer-reset.php
+msgid "Astra Customizer Reset"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: class-astra-theme-customizer-reset.php
+msgid "https://wpastra.com/"
+msgstr ""
+
+#. Description of the plugin
+#: class-astra-theme-customizer-reset.php
+msgid "Reset the Astra theme customizer options from customizer interface."
+msgstr ""
+
+#. Author of the plugin
+#: class-astra-theme-customizer-reset.php
+msgid "Brainstorm Force"
+msgstr ""
+
+#. Author URI of the plugin
+#: class-astra-theme-customizer-reset.php
+msgid "http://www.brainstormforce.com"
+msgstr ""
 
 #: classes/class-astra-theme-customizer-reset-backup.php:109
 msgid "Import / Export Customizer Settings"
@@ -38,8 +52,9 @@ msgstr ""
 msgid "Back Up Settings First"
 msgstr ""
 
-#: classes/class-astra-theme-customizer-reset-backup.php:137
 #. translators: %s: Theme name.
+#: classes/class-astra-theme-customizer-reset-backup.php:137
+#, php-format
 msgid "%s > Settings"
 msgstr ""
 
@@ -47,34 +62,37 @@ msgstr ""
 msgid "Export Settings First"
 msgstr ""
 
-#: classes/class-astra-theme-customizer-reset-backup.php:143
 #. translators: %s: Theme name.
-msgid ""
-"Downloads your published settings as a file. To restore them, import the "
-"file in %s > Settings. The site logo is not included."
+#: classes/class-astra-theme-customizer-reset-backup.php:143
+#, php-format
+msgid "Downloads your published settings as a file. To restore them, import the file in %s > Settings. The site logo is not included."
 msgstr ""
 
 #: classes/class-astra-theme-customizer-reset-backup.php:144
 msgid "Exporting…"
 msgstr ""
 
-#: classes/class-astra-theme-customizer-reset-backup.php:149
 #. translators: %s: Link to the theme settings page.
+#: classes/class-astra-theme-customizer-reset-backup.php:149
+#, php-format
 msgid "Settings exported. To restore them later, import the file in %s."
 msgstr ""
 
-#: classes/class-astra-theme-customizer-reset-backup.php:151
 #. translators: %s: Link to the theme settings page.
+#: classes/class-astra-theme-customizer-reset-backup.php:151
+#, php-format
 msgid "The settings could not be exported. Please export them from %s."
 msgstr ""
 
+#. translators: %s: Link to the plugin install screen.
 #: classes/class-astra-theme-customizer-reset-backup.php:155
 #: classes/class-astra-theme-customizer-reset-backup.php:220
 msgid "Plugins"
 msgstr ""
 
-#: classes/class-astra-theme-customizer-reset-backup.php:166
 #. translators: %s: Plugin name.
+#: classes/class-astra-theme-customizer-reset-backup.php:166
+#, php-format
 msgid "Activates the %s plugin, then downloads your published settings as a file."
 msgstr ""
 
@@ -83,22 +101,21 @@ msgstr ""
 msgid "Activating…"
 msgstr ""
 
+#. translators: %s: Plugin name.
 #: classes/class-astra-theme-customizer-reset-backup.php:169
-#. translators: %s: Plugin name.
-msgid ""
-"This will activate the %s plugin on your site, then download your settings. "
-"Continue?"
+#, php-format
+msgid "This will activate the %s plugin on your site, then download your settings. Continue?"
 msgstr ""
 
-#: classes/class-astra-theme-customizer-reset-backup.php:172
 #. translators: %s: Link to the Plugins screen.
-msgid ""
-"The Import / Export plugin could not be activated. Please activate it from "
-"%s."
+#: classes/class-astra-theme-customizer-reset-backup.php:172
+#, php-format
+msgid "The Import / Export plugin could not be activated. Please activate it from %s."
 msgstr ""
 
-#: classes/class-astra-theme-customizer-reset-backup.php:202
 #. translators: %s: Plugin name.
+#: classes/class-astra-theme-customizer-reset-backup.php:202
+#, php-format
 msgid "Install %s to export your Customizer settings and import them later."
 msgstr ""
 
@@ -106,44 +123,36 @@ msgstr ""
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: classes/class-astra-theme-customizer-reset-backup.php:211
 #. translators: %s: Plugin name.
-msgid ""
-"Installs and activates the free %s plugin, then downloads your published "
-"settings as a file."
+#: classes/class-astra-theme-customizer-reset-backup.php:211
+#, php-format
+msgid "Installs and activates the free %s plugin, then downloads your published settings as a file."
 msgstr ""
 
 #: classes/class-astra-theme-customizer-reset-backup.php:212
 msgid "Installing…"
 msgstr ""
 
-#: classes/class-astra-theme-customizer-reset-backup.php:214
 #. translators: %s: Plugin name.
-msgid ""
-"This will install the free %s plugin from WordPress.org, activate it on "
-"your site, then download your settings. Continue?"
+#: classes/class-astra-theme-customizer-reset-backup.php:214
+#, php-format
+msgid "This will install the free %s plugin from WordPress.org, activate it on your site, then download your settings. Continue?"
 msgstr ""
 
-#: classes/class-astra-theme-customizer-reset-backup.php:220
 #. translators: %s: Link to the plugin install screen.
-msgid ""
-"The Import / Export plugin could not be installed. Please install it from "
-"%s."
+#: classes/class-astra-theme-customizer-reset-backup.php:220
+#, php-format
+msgid "The Import / Export plugin could not be installed. Please install it from %s."
 msgstr ""
 
-#: classes/class-astra-theme-customizer-reset.php:88
 #. translators: %s: Theme name.
-msgid ""
-"All %s theme customizer settings will be removed and saved right away. "
-"Visitors will see the default settings at once. This cannot be undone. "
-"Continue?"
+#: classes/class-astra-theme-customizer-reset.php:88
+#, php-format
+msgid "All %s theme customizer settings will be removed and saved right away. Visitors will see the default settings at once. This cannot be undone. Continue?"
 msgstr ""
 
 #: classes/class-astra-theme-customizer-reset.php:89
-msgid ""
-"This Customizer also has saved changes that are not published yet (a draft "
-"or a scheduled change). They will load again after the reset and will be "
-"applied when they are published."
+msgid "This Customizer also has saved changes that are not published yet (a draft or a scheduled change). They will load again after the reset and will be applied when they are published."
 msgstr ""
 
 #: classes/class-astra-theme-customizer-reset.php:90
@@ -159,9 +168,7 @@ msgid "Reset in Preview"
 msgstr ""
 
 #: classes/class-astra-theme-customizer-reset.php:93
-msgid ""
-"See the default settings first. Click Publish to save them, or close or "
-"reload the Customizer to cancel."
+msgid "See the default settings first. Click Publish to save them, or close or reload the Customizer to cancel."
 msgstr ""
 
 #: classes/class-astra-theme-customizer-reset.php:94
@@ -169,38 +176,15 @@ msgid "Reset and Publish Now"
 msgstr ""
 
 #: classes/class-astra-theme-customizer-reset.php:95
-msgid ""
-"Removes all settings and saves right away. Visitors see the default "
-"settings at once."
+msgid "Removes all settings and saves right away. Visitors see the default settings at once."
 msgstr ""
 
-#: classes/class-astra-theme-customizer-reset.php:97
 #. translators: %s: Theme name.
-msgid ""
-"%s settings are reset in the preview only. Click Publish to save the reset, "
-"or close or reload the Customizer to cancel it."
+#: classes/class-astra-theme-customizer-reset.php:97
+#, php-format
+msgid "%s settings are reset in the preview only. Click Publish to save the reset, or close or reload the Customizer to cancel it."
 msgstr ""
 
 #: classes/class-astra-theme-customizer-reset.php:98
 msgid "The settings could not be reset. Please reload the page and try again."
-msgstr ""
-
-#. Plugin Name of the plugin/theme
-msgid "Astra Customizer Reset"
-msgstr ""
-
-#. Plugin URI of the plugin/theme
-msgid "https://wpastra.com/"
-msgstr ""
-
-#. Description of the plugin/theme
-msgid "Reset the Astra theme customizer options from customizer interface."
-msgstr ""
-
-#. Author of the plugin/theme
-msgid "Brainstorm Force"
-msgstr ""
-
-#. Author URI of the plugin/theme
-msgid "http://www.brainstormforce.com"
 msgstr ""
